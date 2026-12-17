@@ -17,6 +17,7 @@
 #include <sys/utsname.h>
 #endif
 
+#if defined(__APPLE__) || !(defined(__ANDROID__) || defined(_WIN32))
 static void uiplatform_major_minor(const char *src, char *dst, size_t cap) {
   // Keep "major.minor" of a dotted version ("14.5.1" -> "14.5", "6.12.3-x" -> "6.12").
   size_t i = 0, dots = 0;
@@ -33,6 +34,7 @@ static void uiplatform_major_minor(const char *src, char *dst, size_t cap) {
   dst[i] = 0;
   if (i == 0) snprintf(dst, cap, "0.0");
 }
+#endif
 
 static void uiplatform_version(char *out, size_t cap) {
   snprintf(out, cap, "0.0");
