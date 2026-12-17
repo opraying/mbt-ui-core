@@ -745,6 +745,26 @@ pub impl Show for HostEvent with fn output(self, logger) {
 
 ///|
 /// Custom native widget registration descriptor for `HostOps::define_view` (`@effect/ui-native/Native.defineView`).
+///
+/// The native component contract, identical on every backend because
+/// `UiHostSession` is the only caller of these hooks (host surfaces never
+/// call them; a backend's `create_node(Custom(_))` is an empty host view):
+/// - `create` once per view (not for a pooled view reused after
+///   `should_recycle` + `prepare_for_recycle`), then `attach` with an emitter
+///   on every materialization;
+/// - `set_prop` exactly once per prop change, `unset_prop` on removal;
+/// - command: `run_command` for ops aimed at the node; its `Err` reaches the
+///   caller;
+/// - `setSize`: emit `HostEvent::intrinsic_size_changed()` through the
+///   `attach` emitter when `measure_leaf` would return a new size; the
+///   session re-measures and relayouts (the event never reaches listeners);
+/// - `destroy` exactly once per view (removal or session dispose), never
+///   for a pooled view;
+/// - an unregistered name renders an empty host view and logs one diagnostic
+///   per name; commands aimed at it run no plugin code (they fall through to
+///   session ops / built-in host effects), so a missing plugin is a no-op.
+///
+/// Pinned by `UiHost/custom_view_contract_test.mbt` (`opraying/ui-runtime`).
 pub struct HostCustomViewSpec[Node] {
   create : () -> Node
   attach : ((Node, (HostEvent) -> Unit) -> Unit)?

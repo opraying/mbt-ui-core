@@ -27,6 +27,8 @@ pub fn anim_timing(duration_ms? : Double, easing? : Easing, delay_ms? : Double) 
 
 pub fn authoring_system_view_names() -> Array[String]
 
+pub let custom_view_intrinsic_size_changed : String
+
 pub fn date_from_wire_fields(Int32, Int32, Int32, Int32, Int32) -> Double?
 
 pub fn date_mode_from_code(Double) -> String
@@ -455,6 +457,8 @@ pub(all) enum HostEvent {
 pub fn HostEvent::as_input(Self) -> InputEvent?
 pub fn HostEvent::as_zoom(Self) -> ZoomGesture?
 pub fn HostEvent::input(InputEvent) -> Self
+pub fn HostEvent::intrinsic_size_changed() -> Self
+pub fn HostEvent::is_intrinsic_size_changed(Self) -> Bool
 pub fn HostEvent::zoom(ZoomGesture) -> Self
 pub impl Show for HostEvent
 
