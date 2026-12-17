@@ -2,12 +2,13 @@
 /// Wire keys of the per-platform props (`<os><Prop>`, e.g.
 /// `macosKeyEquivalent`) the native backends apply. The guest sends one only
 /// on its platform; the matching backend dispatches on it (HostAppKit
-/// `macos*`, HostUIKit `ios*`). Each backend's whitebox test pins its subset,
+/// `macos*`, HostUIKit `ios*`, HostAndroid `android*`, HostWinUI3 `windows*`). Each backend's whitebox test pins its subset,
 /// and a consumer's wire contract checks the ui-kit platform prop table
 /// against this list, so a spec prop without a host implementation fails a
 /// test instead of being silently ignored on device.
 pub let native_platform_prop_wires : Array[String] = [
   "macosKeyEquivalent", "macosKeyModifiers", "iosTextContentType", "iosKeyboardType",
+  "androidAutofillHints", "androidImeAction", "windowsAccessKey",
 ]
 
 ///|
