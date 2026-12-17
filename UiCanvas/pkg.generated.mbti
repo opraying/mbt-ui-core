@@ -301,6 +301,7 @@ pub(all) enum TextAlign {
 pub(open) trait CanvasTextRasterizer {
   fn shape_text(Self, String, Double, Int32) -> Array[CanvasGlyph]
   fn rasterize_glyph(Self, UInt32, Double, Int32, Double, Double) -> CanvasGlyphMask?
+  fn measure_text(Self, String, Double, Int32) -> Double? = _
   fn text_backend_name(Self) -> String = _
   fn glyph_grid(Self, Double, Int32, Double) -> CanvasGlyphGrid = _
   fn begin_text_frame(Self) -> Int32 = _

@@ -87,6 +87,12 @@ pub(open) trait CanvasTextRasterizer {
   /// weight) at `px_per_dip` device pixels per DIP, shifted right by
   /// `subpixel_x` (`0 <= subpixel_x < 1`) device pixels.
   fn rasterize_glyph(Self, UInt32, Double, Int32, Double, Double) -> CanvasGlyphMask?
+  /// Advance width in DIPs of `text` at `font_size` and `weight`. Run
+  /// backends (`shape_text` returns one glyph per string) report it here
+  /// since their glyph positions carry no per-character advance; `None`
+  /// when the backend cannot measure (then positions from `shape_text`
+  /// are the only metric).
+  fn measure_text(Self, String, Double, Int32) -> Double? = _
   /// Short name of the backend (`"CoreText"`, `"DirectWrite"`, ...).
   fn text_backend_name(Self) -> String = _
   /// Horizontal glyph grid for `(font_size, weight, px_per_dip)` (default:
@@ -98,6 +104,11 @@ pub(open) trait CanvasTextRasterizer {
   /// earlier frames are stale and the renderer drops its shaped runs and
   /// glyph atlas.
   fn begin_text_frame(Self) -> Int32 = _
+}
+
+///|
+impl CanvasTextRasterizer with fn measure_text(_self, _text, _size, _weight) {
+  None
 }
 
 ///|
