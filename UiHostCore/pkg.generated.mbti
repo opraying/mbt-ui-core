@@ -97,6 +97,10 @@ pub fn lookup_image_bytes(String) -> Bytes?
 
 pub fn map_custom_html_attr(String) -> String?
 
+pub let native_platform_prop_wires : Array[String]
+
+pub fn native_platform_prop_wires_for(String) -> Array[String]
+
 pub fn native_scroll_landed(Double, Double, scale? : Double) -> Bool
 
 pub fn normalize_hex_color(String) -> String?
