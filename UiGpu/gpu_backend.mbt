@@ -44,6 +44,22 @@ pub(all) enum GpuNativeSurface {
 }
 
 ///|
+/// Platform-neutral snapshot emitted when any host's `ui:custom:gpu`
+/// surface becomes ready or resizes.
+#derive(Eq, Debug)
+pub(all) struct GpuSurfaceEvent {
+  host_node_id : Int32
+  handle : Int32
+  surface : GpuNativeSurface
+  width : Double
+  height : Double
+  pixel_width : Int32
+  pixel_height : Int32
+  scale : Double
+  format : GpuPixelFormat
+}
+
+///|
 /// One presented frame of a `GpuBatchRenderer`.
 #derive(Eq, Debug)
 pub(all) struct GpuBatchFrame {

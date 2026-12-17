@@ -129,3 +129,43 @@ test "gpu views: an installed renderer draws until it fails or is deselected" {
   assert_eq(v.external, "")
   @UiGpu.uninstall_gpu_batch_renderer(@UiGpu.GPU_BACKEND_WEBGPU)
 }
+
+///|
+test "gpu views spec: should_recycle is false and destroy cleans up individual nodes" {
+  let destroyed : Array[(Int32, Bool)] = []
+  let next = Ref(20)
+  let driver = @gv.GpuViewDriver::new(
+    kind="fake",
+    native_label="Native",
+    create=fn() {
+      next.val += 1
+      (next.val, true)
+    },
+    device_scale=fn(_v) { 1.0 },
+    resize=fn(_v, w, h, s) { Some(((w * s).to_int(), (h * s).to_int())) },
+    present_batch=fn(_v, _b) { Ok((0, "Native")) },
+    destroy=fn(id, v) { destroyed.push((id, v is Some(_))) },
+  )
+  let views = @gv.GpuViews::new(driver)
+  let spec = views.spec()
+  let id1 = (spec.create)()
+  let id2 = (spec.create)()
+  assert_eq(views.length(), 2)
+  match spec.should_recycle {
+    Some(f) => {
+      assert_false(f(id1))
+      assert_false(f(id2))
+    }
+    None => fail("should_recycle must be set")
+  }
+  (spec.destroy)(id1)
+  assert_eq(views.length(), 1)
+  assert_true(views.get(id1) is None)
+  assert_true(views.get(id2) is Some(_))
+  assert_eq(destroyed, [(id1, true)])
+  (spec.destroy)(999)
+  assert_eq(destroyed, [(id1, true), (999, false)])
+  (spec.destroy)(id2)
+  assert_eq(views.length(), 0)
+  assert_eq(destroyed, [(id1, true), (999, false), (id2, true)])
+}

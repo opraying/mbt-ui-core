@@ -89,3 +89,40 @@ test "readback sinks receive the frames delivered for their view" {
   assert_false(@UiGpu.deliver_gpu_readback(41, 1, 1, b"\x00\x00\x00\x00"))
   assert_eq(got, [(2, 1, 8)])
 }
+
+///|
+test "portable GpuSurfaceEvent carries native surface handles and metrics" {
+  let ev1 : @UiGpu.GpuSurfaceEvent = {
+    host_node_id: 1,
+    handle: 7,
+    surface: MetalLayer(0x1234UL),
+    width: 320.0,
+    height: 180.0,
+    pixel_width: 640,
+    pixel_height: 360,
+    scale: 2.0,
+    format: Bgra8Unorm,
+  }
+  let ev2 : @UiGpu.GpuSurfaceEvent = {
+    host_node_id: 2,
+    handle: -1,
+    surface: DomCanvas(9),
+    width: 100.0,
+    height: 50.0,
+    pixel_width: 100,
+    pixel_height: 50,
+    scale: 1.0,
+    format: Rgba8UnormSrgb,
+  }
+  assert_eq(ev1, ev1)
+  assert_not_eq(ev1, ev2)
+  assert_eq(
+    @UiGpu.GpuNativeSurface::AndroidNativeWindow(0xABCDUL),
+    AndroidNativeWindow(0xABCDUL),
+  )
+  assert_eq(
+    @UiGpu.GpuNativeSurface::SwapChainPanel(0x55UL),
+    SwapChainPanel(0x55UL),
+  )
+  assert_eq(@UiGpu.GpuNativeSurface::Readback, Readback)
+}
