@@ -1,0 +1,16 @@
+// Platform identity (`opraying/ui-core/UiPlatform`): which OS, version and
+// idiom the app runs on, the desktop/mobile rule, and `select`. Native builds
+// read the C target's predefined macros (so cross-compiles report the target
+// OS); JS builds read the host-injected `globalThis.__VERX_PLATFORM__`, then
+// the browser. Hosts may refine it with `set_info` (e.g. the UIKit idiom).
+
+supported_targets = "native+js"
+
+options(
+  targets: {
+    "platform_native.mbt": [ "native" ],
+    "platform_js.mbt": [ "js" ],
+    "platform_native_test.mbt": [ "native" ],
+  },
+  "native-stub": [ "uiplatform.c" ],
+)

@@ -1,0 +1,89 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiPlatform"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn current() -> PlatformInfo
+
+pub fn default_idiom(Os) -> Idiom
+
+pub fn idiom() -> Idiom
+
+pub fn is_android() -> Bool
+
+pub fn is_catalyst() -> Bool
+
+pub fn is_desktop() -> Bool
+
+pub fn is_ios() -> Bool
+
+pub fn is_linux() -> Bool
+
+pub fn is_macos() -> Bool
+
+pub fn is_mobile() -> Bool
+
+pub fn is_native() -> Bool
+
+pub fn is_web() -> Bool
+
+pub fn is_windows() -> Bool
+
+pub fn os() -> Os
+
+pub fn reset_info() -> Unit
+
+pub fn[T] select(ios? : T, android? : T, macos? : T, windows? : T, linux? : T, web? : T, desktop? : T, mobile? : T, native? : T, default~ : T) -> T
+
+pub fn set_info(PlatformInfo) -> Unit
+
+pub fn version() -> String
+
+pub fn[T] with_info(PlatformInfo, () -> T) -> T
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Idiom {
+  Phone
+  Pad
+  Mac
+  Tv
+  Watch
+  Vision
+  Desktop
+}
+pub fn Idiom::from_name(String) -> Self?
+pub fn Idiom::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Os {
+  Ios
+  Android
+  Macos
+  Windows
+  Linux
+  Web
+}
+pub fn Os::from_name(String) -> Self?
+pub fn Os::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlatformInfo {
+  os : Os
+  version : String
+  idiom : Idiom
+  catalyst : Bool
+  name : String
+}
+pub fn PlatformInfo::is_desktop(Self) -> Bool
+pub fn PlatformInfo::major_version(Self) -> Int32
+pub fn PlatformInfo::new(Os, version? : String, idiom? : Idiom, catalyst? : Bool, name? : String) -> Self
+
+// Type aliases
+
+// Traits
