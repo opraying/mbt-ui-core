@@ -49,7 +49,9 @@ pub fn WebBaseCssOptions::default() -> WebBaseCssOptions {
 ///|
 /// Document / website preset (`min-height: 100dvh`, natural scroll, selectable text).
 pub fn WebBaseCssOptions::document() -> WebBaseCssOptions {
-  WebBaseCssOptions::default()
+  // Document/marketing pages: full reset+base, but no `@layer uin-base`
+  // component skin (that layer is opt-in for app-shell surfaces).
+  { ..WebBaseCssOptions::default(), include_uin_components: false, }
 }
 
 ///|

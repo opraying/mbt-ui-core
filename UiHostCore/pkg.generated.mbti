@@ -159,6 +159,8 @@ pub fn[R] with_anim_registry(AnimRegistry, () -> R) -> R
 
 pub fn[R] with_animation(AnimTransition, () -> R) -> R
 
+pub fn write_html_escaped(StringBuilder, String, quote~ : Bool) -> Unit
+
 // Errors
 
 // Types and methods

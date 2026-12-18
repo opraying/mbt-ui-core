@@ -1033,6 +1033,40 @@ pub fn is_dangerous_url(url : String) -> Bool {
 }
 
 ///|
+/// Canonical HTML escaping shared by every SSR host (`UiHtml`, `HostSsr`):
+/// escapes `&`, `<`, `>` always, and `"` when `quote` (attribute
+/// context). Single implementation so text/attribute escaping cannot
+/// drift between renderers. Apostrophes are never escaped: they are
+/// safe in both text and double-quoted attribute values.
+pub fn write_html_escaped(
+  buf : StringBuilder,
+  s : String,
+  quote~ : Bool,
+) -> Unit {
+  let n = s.length()
+  let mut start = 0
+  for i in 0..<n {
+    let rep = match s.unsafe_get(i).to_int() {
+      38 => "&amp;"
+      60 => "&lt;"
+      62 => "&gt;"
+      34 if quote => "&quot;"
+      _ => continue
+    }
+    if i > start {
+      buf.write_substring(s, start, i - start)
+    }
+    buf.write_string(rep)
+    start = i + 1
+  }
+  if start == 0 {
+    buf.write_string(s)
+  } else if start < n {
+    buf.write_substring(s, start, n - start)
+  }
+}
+
+///|
 /// Validate an allowlisted semantic HTML tag name passed via `CustomProp("__html_tag", ...)`.
 pub fn sanitize_semantic_html_tag(raw : String) -> String? {
   let tag = ascii_lower_string(raw)
@@ -1053,7 +1087,19 @@ pub fn sanitize_semantic_html_tag(raw : String) -> String? {
     | "main"
     | "header"
     | "footer"
-    | "aside" => Some(tag)
+    | "aside"
+    | "h1"
+    | "h2"
+    | "h3"
+    | "h4"
+    | "h5"
+    | "h6"
+    | "figure"
+    | "figcaption"
+    | "svg"
+    | "canvas"
+    | "time"
+    | "small" => Some(tag)
     _ => Option::None
   }
 }

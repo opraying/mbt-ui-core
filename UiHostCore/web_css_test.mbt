@@ -46,3 +46,14 @@ test "web_base_css emits unified 5-layer cascade, reset, theme bridge, and Docum
   assert_true(!minimal.contains("@layer uin-base {"))
   assert_true(minimal.contains("@layer theme {"))
 }
+
+///|
+test "document preset + semantic whitelist" {
+  assert_false(@UiHostCore.WebBaseCssOptions::document().include_uin_components)
+  assert_true(@UiHostCore.WebBaseCssOptions::default().include_uin_components)
+  assert_eq(@UiHostCore.sanitize_semantic_html_tag("h1"), Some("h1"))
+  assert_eq(@UiHostCore.sanitize_semantic_html_tag("SVG"), Some("svg"))
+  assert_eq(@UiHostCore.sanitize_semantic_html_tag("small"), Some("small"))
+  assert_eq(@UiHostCore.sanitize_semantic_html_tag("figure"), Some("figure"))
+  assert_eq(@UiHostCore.sanitize_semantic_html_tag("script"), None)
+}
