@@ -1407,6 +1407,7 @@ pub fn map_custom_html_attr(key : String) -> String? {
     | "decoding"
     | "colspan"
     | "rowspan"
+    | "style"
     | "scope"
     | "headers"
     | "hidden"

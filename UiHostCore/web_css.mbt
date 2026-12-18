@@ -322,6 +322,7 @@ const WEB_UIN_COMPONENTS_CSS : String =
   #|.uin-border { border: 1px solid var(--uin-border); }
   #|.uin-label { display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
   #|p .uin-label { display: inline; white-space: normal; overflow: visible; text-overflow: clip; }
+  #|pre .uin-label { display: inline; white-space: pre-wrap; overflow: visible; text-overflow: clip; word-break: break-word; }
   #|.uin-paragraph { margin: 0; white-space: pre-wrap; word-break: break-word; flex-shrink: 0; }
   #|.uin-role-hero-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
   #|.uin-role-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }

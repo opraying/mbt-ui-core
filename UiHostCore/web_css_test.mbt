@@ -19,6 +19,7 @@ test "web_base_css emits unified 5-layer cascade, reset, theme bridge, and Docum
   assert_true(doc_css.contains("@layer uin-base {"))
   assert_true(doc_css.contains(".uin-root"))
   assert_true(doc_css.contains("p .uin-label"))
+  assert_true(doc_css.contains("pre .uin-label"))
   assert_true(!doc_css.contains("overscroll-behavior: none;"))
   // Layer ordering check
   assert_true(doc_css.find("@layer reset {") < doc_css.find("@layer theme {"))
@@ -56,4 +57,10 @@ test "document preset + semantic whitelist" {
   assert_eq(@UiHostCore.sanitize_semantic_html_tag("small"), Some("small"))
   assert_eq(@UiHostCore.sanitize_semantic_html_tag("figure"), Some("figure"))
   assert_eq(@UiHostCore.sanitize_semantic_html_tag("script"), None)
+}
+
+///|
+test "map_custom_html_attr allows style (inline styles are supported)" {
+  assert_eq(@UiHostCore.map_custom_html_attr("style"), Some("style"))
+  assert_eq(@UiHostCore.map_custom_html_attr("attr:style"), Some("style"))
 }
