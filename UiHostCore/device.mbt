@@ -279,6 +279,10 @@ pub struct HostDeviceHub {
   priv safe_area_subs : Map[Int32, (Insets) -> Unit]
   priv window_active_subs : Map[Int32, (Bool) -> Unit]
   priv back_handlers : Array[(Int32, Bool, () -> Bool)]
+  /// Last app appearance request (`None` = follow the system). Not device
+  /// state: `state().color_scheme` stays the system appearance.
+  priv mut app_appearance_val : ColorScheme?
+  priv app_appearance_subs : Map[Int32, (ColorScheme?) -> Unit]
 }
 
 ///|
@@ -300,7 +304,49 @@ pub fn HostDeviceHub::new(
     safe_area_subs: Map([]),
     window_active_subs: Map([]),
     back_handlers: [],
+    app_appearance_val: None,
+    app_appearance_subs: Map([]),
   }
+}
+
+///|
+/// Request an app appearance preference from host chrome (e.g. a macOS
+/// "View > Dark Appearance" menu item): `None` = follow the system,
+/// `Some(scheme)` = that scheme. Sessions on this hub adopt it as their app
+/// preference (Component Authoring Spec v11 §0.4); it never changes the
+/// system `color_scheme`.
+pub fn HostDeviceHub::request_app_appearance(
+  self : HostDeviceHub,
+  pref : ColorScheme?,
+) -> Unit {
+  if self.app_appearance_val == pref {
+    return
+  }
+  self.app_appearance_val = pref
+  let snap : Array[(ColorScheme?) -> Unit] = []
+  for _, cb in self.app_appearance_subs {
+    snap.push(cb)
+  }
+  for cb in snap {
+    cb(pref)
+  }
+}
+
+///|
+/// The last app appearance request (`None` = follow the system).
+pub fn HostDeviceHub::app_appearance(self : HostDeviceHub) -> ColorScheme? {
+  self.app_appearance_val
+}
+
+///|
+/// Register a listener for app appearance requests. Returns an unsubscribe closure.
+pub fn HostDeviceHub::on_app_appearance(
+  self : HostDeviceHub,
+  cb : (ColorScheme?) -> Unit,
+) -> () -> Unit {
+  let id = alloc_device_hub_sub_id()
+  self.app_appearance_subs[id] = cb
+  () => self.app_appearance_subs.remove(id)
 }
 
 ///|

@@ -405,12 +405,14 @@ pub fn[Node] HostCustomViewSpec::make(create~ : () -> Node, attach? : (Node, (Ho
 pub struct HostDeviceHub {
   // private fields
 }
+pub fn HostDeviceHub::app_appearance(Self) -> ColorScheme?
 pub fn HostDeviceHub::apply(Self, DeviceChange) -> Unit
 pub fn HostDeviceHub::apply_all(Self, Array[DeviceChange]) -> Unit
 pub fn HostDeviceHub::emit_deep_link(Self, String) -> Unit
 pub fn HostDeviceHub::is_rtl(Self) -> Bool
 pub fn HostDeviceHub::new(initial? : DeviceState, window_active? : Bool) -> Self
 pub fn HostDeviceHub::on_accessibility(Self, (AccessibilityState) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_app_appearance(Self, (ColorScheme?) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::on_app_state(Self, (AppLifecycleState) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::on_color_scheme(Self, (ColorScheme) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::on_deep_link(Self, (String) -> Unit) -> () -> Unit
@@ -420,6 +422,7 @@ pub fn HostDeviceHub::on_keyboard(Self, (KeyboardState) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::on_safe_area(Self, (Insets) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::on_window_active(Self, (Bool) -> Unit) -> () -> Unit
 pub fn HostDeviceHub::register_back_handler(Self, () -> Bool, bottom? : Bool) -> () -> Unit
+pub fn HostDeviceHub::request_app_appearance(Self, ColorScheme?) -> Unit
 pub fn HostDeviceHub::resolve_color(Self, PlatformColor) -> ColorToken
 pub fn HostDeviceHub::set_accessibility(Self, AccessibilityState) -> Unit
 pub fn HostDeviceHub::set_app_state(Self, AppLifecycleState) -> Unit
