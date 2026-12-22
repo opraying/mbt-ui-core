@@ -388,6 +388,7 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "hint" | "custom:hint" => Some(CustomProp("hint", Bool(false)))
     "autofocus" | "custom:autofocus" =>
       Some(CustomProp("autofocus", Bool(false)))
+    "reveal" | "custom:reveal" => Some(CustomProp("reveal", Bool(false)))
     "hover_delay" | "custom:hover_delay" =>
       Some(CustomProp("hover_delay", Num(0.0)))
     "cursor" | "custom:cursor" => Some(CustomProp("cursor", Str("")))
@@ -565,6 +566,9 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("hint", Bool(b)) => Some(CustomProp("hint", Bool(b)))
     // Takes the keyboard once it is on screen (the search box of a palette).
     ("autofocus", Bool(b)) => Some(CustomProp("autofocus", Bool(b)))
+    // Scrolls into view, just far enough, when it turns on (the current row of
+    // a list moved with the keyboard).
+    ("reveal", Bool(b)) => Some(CustomProp("reveal", Bool(b)))
     // Milliseconds the pointer has to rest before `hover` fires.
     ("hover_delay", Num(n)) => Some(CustomProp("hover_delay", Num(n)))
     ("theme_scope", Str(s)) => Some(CustomProp("theme_scope", Str(s)))
