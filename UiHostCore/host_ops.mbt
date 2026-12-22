@@ -400,6 +400,11 @@ pub fn default_reset_prop(key : String) -> HostProp? {
       Some(CustomProp("type_select", Bool(false)))
     "hover_delay" | "custom:hover_delay" =>
       Some(CustomProp("hover_delay", Num(0.0)))
+    "animate_layout" | "custom:animate_layout" =>
+      Some(CustomProp("animate_layout", Str("")))
+    "animate_layout_ms" | "custom:animate_layout_ms" =>
+      Some(CustomProp("animate_layout_ms", Num(200.0)))
+    "elapse_ms" | "custom:elapse_ms" => Some(CustomProp("elapse_ms", Num(0.0)))
     "cursor" | "custom:cursor" => Some(CustomProp("cursor", Str("")))
     "drag_cursor" | "custom:drag_cursor" =>
       Some(CustomProp("drag_cursor", Str("")))
@@ -608,6 +613,10 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("pan_hold", Num(ms)) => Some(CustomProp("pan_hold", Num(ms)))
     ("edit_keys", Bool(b)) => Some(CustomProp("edit_keys", Bool(b)))
     ("type_select", Bool(b)) => Some(CustomProp("type_select", Bool(b)))
+    ("animate_layout", Str(s)) => Some(CustomProp("animate_layout", Str(s)))
+    ("animate_layout_ms", Num(n)) =>
+      Some(CustomProp("animate_layout_ms", Num(n)))
+    ("elapse_ms", Num(n)) => Some(CustomProp("elapse_ms", Num(n)))
     (k, v) if k.has_prefix("__") => Some(CustomProp(k, v))
     (k, v) =>
       if map_custom_html_attr(k) is Some(attr_name) {
@@ -689,7 +698,14 @@ fn dyn_prop_wire_kind(name : String) -> DynPropWireKind? {
     | "image_fit"
     | "testid"
     | "tooltip" => Some(WireStr)
-    _ => None
+    // Every other prop a host knows by name can be bound as well.
+    _ =>
+      match default_reset_prop(name) {
+        Some(CustomProp(_, Str(_))) => Some(WireStr)
+        Some(CustomProp(_, Bool(_))) => Some(WireBool)
+        Some(CustomProp(_, Num(_))) => Some(WireNum)
+        _ => None
+      }
   }
 }
 
@@ -703,7 +719,11 @@ pub fn dyn_prop_key(attr_key : String) -> String? {
     Some(rest) => {
       let name = rest.to_owned()
       if dyn_prop_wire_kind(name) is Some(_) {
-        Some(name)
+        // The key the prop itself goes by ("custom:cursor").
+        match default_reset_prop(name) {
+          Some(p) => Some(p.key())
+          None => Some(name)
+        }
       } else {
         None
       }
