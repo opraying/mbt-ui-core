@@ -404,6 +404,8 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "custom:aria-label" => Some(CustomProp("aria-label", Str("")))
     "custom:aria_label" => Some(CustomProp("aria_label", Str("")))
     "custom:aria-checked" => Some(CustomProp("aria-checked", Str("")))
+    "custom:aria-pressed" => Some(CustomProp("aria-pressed", Str("")))
+    "custom:aria_pressed" => Some(CustomProp("aria_pressed", Str("")))
     "custom:aria_checked" => Some(CustomProp("aria_checked", Str("")))
     "custom:aria-selected" => Some(CustomProp("aria-selected", Str("")))
     "custom:aria_selected" => Some(CustomProp("aria_selected", Str("")))
@@ -576,6 +578,8 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("role", Str(s)) => Some(CustomProp("role", Str(s)))
     ("aria-label" | "aria_label", Str(s)) =>
       Some(CustomProp("aria-label", Str(s)))
+    ("aria-pressed" | "aria_pressed", Str(s)) =>
+      Some(CustomProp("aria-pressed", Str(s)))
     ("aria-checked" | "aria_checked", Str(s)) =>
       Some(CustomProp("aria-checked", Str(s)))
     ("aria-checked" | "aria_checked", Bool(b)) =>
