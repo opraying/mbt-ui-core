@@ -385,6 +385,8 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "placement" | "custom:placement" =>
       Some(CustomProp("placement", Str("bottom")))
     "offset" | "custom:offset" => Some(CustomProp("offset", Num(4.0)))
+    "anchor_x" | "custom:anchor_x" => Some(CustomProp("anchor_x", Num(-1.0)))
+    "anchor_y" | "custom:anchor_y" => Some(CustomProp("anchor_y", Num(-1.0)))
     "hint" | "custom:hint" => Some(CustomProp("hint", Bool(false)))
     "autofocus" | "custom:autofocus" =>
       Some(CustomProp("autofocus", Bool(false)))
@@ -563,6 +565,10 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     // "left" / "right", and the gap in points. (`align` is the shared prop.)
     ("placement", Str(s)) => Some(CustomProp("placement", Str(s)))
     ("offset", Num(n)) => Some(CustomProp("offset", Num(n)))
+    // Opens at a point of the trigger instead of beside it (a context menu),
+    // in points from its top left corner. Negative = beside it.
+    ("anchor_x", Num(n)) => Some(CustomProp("anchor_x", Num(n)))
+    ("anchor_y", Num(n)) => Some(CustomProp("anchor_y", Num(n)))
     // A popover that only informs (tooltip): never takes focus or clicks, and
     // the click that closes it still reaches what was clicked.
     ("hint", Bool(b)) => Some(CustomProp("hint", Bool(b)))
