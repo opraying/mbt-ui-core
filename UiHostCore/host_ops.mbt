@@ -388,6 +388,8 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "anchor_x" | "custom:anchor_x" => Some(CustomProp("anchor_x", Num(-1.0)))
     "anchor_y" | "custom:anchor_y" => Some(CustomProp("anchor_y", Num(-1.0)))
     "hint" | "custom:hint" => Some(CustomProp("hint", Bool(false)))
+    "grow_to_anchor" | "custom:grow_to_anchor" =>
+      Some(CustomProp("grow_to_anchor", Bool(false)))
     "autofocus" | "custom:autofocus" =>
       Some(CustomProp("autofocus", Bool(false)))
     "reveal" | "custom:reveal" => Some(CustomProp("reveal", Bool(false)))
@@ -396,6 +398,8 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "pan_hold" | "custom:pan_hold" => Some(CustomProp("pan_hold", Num(0.0)))
     "edit_keys" | "custom:edit_keys" =>
       Some(CustomProp("edit_keys", Bool(false)))
+    "arrow_keys" | "custom:arrow_keys" =>
+      Some(CustomProp("arrow_keys", Bool(false)))
     "type_select" | "custom:type_select" =>
       Some(CustomProp("type_select", Bool(false)))
     "hover_delay" | "custom:hover_delay" =>
@@ -584,6 +588,8 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     // A popover that only informs (tooltip): never takes focus or clicks, and
     // the click that closes it still reaches what was clicked.
     ("hint", Bool(b)) => Some(CustomProp("hint", Bool(b)))
+    // No narrower than what it opens from (the list of a select).
+    ("grow_to_anchor", Bool(b)) => Some(CustomProp("grow_to_anchor", Bool(b)))
     // Takes the keyboard once it is on screen (the search box of a palette).
     ("autofocus", Bool(b)) => Some(CustomProp("autofocus", Bool(b)))
     // Scrolls into view, just far enough, when it turns on (the current row of
@@ -612,6 +618,7 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("pan_scrolls", Bool(b)) => Some(CustomProp("pan_scrolls", Bool(b)))
     ("pan_hold", Num(ms)) => Some(CustomProp("pan_hold", Num(ms)))
     ("edit_keys", Bool(b)) => Some(CustomProp("edit_keys", Bool(b)))
+    ("arrow_keys", Bool(b)) => Some(CustomProp("arrow_keys", Bool(b)))
     ("type_select", Bool(b)) => Some(CustomProp("type_select", Bool(b)))
     ("animate_layout", Str(s)) => Some(CustomProp("animate_layout", Str(s)))
     ("animate_layout_ms", Num(n)) =>
