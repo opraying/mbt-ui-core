@@ -382,6 +382,14 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "disabled" => Some(Disabled(false))
     "testid" => Some(TestId(""))
     "tooltip" => Some(Tooltip(""))
+    "placement" | "custom:placement" =>
+      Some(CustomProp("placement", Str("bottom")))
+    "offset" | "custom:offset" => Some(CustomProp("offset", Num(4.0)))
+    "hint" | "custom:hint" => Some(CustomProp("hint", Bool(false)))
+    "autofocus" | "custom:autofocus" =>
+      Some(CustomProp("autofocus", Bool(false)))
+    "hover_delay" | "custom:hover_delay" =>
+      Some(CustomProp("hover_delay", Num(0.0)))
     "cursor" | "custom:cursor" => Some(CustomProp("cursor", Str("")))
     "drag_cursor" | "custom:drag_cursor" =>
       Some(CustomProp("drag_cursor", Str("")))
@@ -548,6 +556,17 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("disabled", Bool(b)) => Some(Disabled(b))
     ("testid", Str(s)) => Some(TestId(s))
     ("tooltip", Str(s)) => Some(Tooltip(s))
+    // Where a `ui:popover` opens relative to its trigger: "top" / "bottom" /
+    // "left" / "right", and the gap in points. (`align` is the shared prop.)
+    ("placement", Str(s)) => Some(CustomProp("placement", Str(s)))
+    ("offset", Num(n)) => Some(CustomProp("offset", Num(n)))
+    // A popover that only informs (tooltip): never takes focus or clicks, and
+    // the click that closes it still reaches what was clicked.
+    ("hint", Bool(b)) => Some(CustomProp("hint", Bool(b)))
+    // Takes the keyboard once it is on screen (the search box of a palette).
+    ("autofocus", Bool(b)) => Some(CustomProp("autofocus", Bool(b)))
+    // Milliseconds the pointer has to rest before `hover` fires.
+    ("hover_delay", Num(n)) => Some(CustomProp("hover_delay", Num(n)))
     ("theme_scope", Str(s)) => Some(CustomProp("theme_scope", Str(s)))
     ("data_state", Str(s)) => Some(CustomProp("data_state", Str(s)))
     ("role", Str(s)) => Some(CustomProp("role", Str(s)))

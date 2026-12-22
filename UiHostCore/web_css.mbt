@@ -361,7 +361,9 @@ const WEB_UIN_COMPONENTS_CSS : String =
   #|.uin-segmented-item { border: 0; background: transparent; color: var(--uin-fg-primary); font: inherit; font-weight: 500; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
   #|.uin-segmented-item[aria-checked="true"] { background: var(--uin-bg-card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
   #|.uin-popover-wrap, .uin-menu-wrap { position: relative; display: inline-flex; flex-direction: column; }
-  #|.uin-popover-panel, .uin-menu-popup { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1000; background: var(--uin-bg-popover); border: 1px solid var(--uin-border); border-radius: 10px; box-shadow: var(--uin-shadow-popover); padding: 8px; min-width: 160px; display: flex; flex-direction: column; gap: 4px; }
+  #|.uin-popover-panel { position: absolute; width: max-content; top: calc(100% + 4px); left: 0; z-index: 1000; display: flex; flex-direction: column; }
+  #|.uin-popover-trigger:empty { display: none; }
+  #|.uin-menu-popup { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1000; background: var(--uin-bg-popover); border: 1px solid var(--uin-border); border-radius: 10px; box-shadow: var(--uin-shadow-popover); padding: 8px; min-width: 160px; display: flex; flex-direction: column; gap: 4px; }
   #|.uin-popover-panel[hidden], .uin-menu-popup[hidden] { display: none; }
   #|.uin-menu-item { border: 0; background: transparent; color: var(--uin-fg-primary); font: inherit; text-align: left; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
   #|.uin-menu-item:hover { background: var(--uin-bg-selected); }
