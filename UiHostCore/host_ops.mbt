@@ -391,6 +391,8 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "autofocus" | "custom:autofocus" =>
       Some(CustomProp("autofocus", Bool(false)))
     "reveal" | "custom:reveal" => Some(CustomProp("reveal", Bool(false)))
+    "type_select" | "custom:type_select" =>
+      Some(CustomProp("type_select", Bool(false)))
     "hover_delay" | "custom:hover_delay" =>
       Some(CustomProp("hover_delay", Num(0.0)))
     "cursor" | "custom:cursor" => Some(CustomProp("cursor", Str("")))
@@ -597,6 +599,7 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
     ("cursor", Str(s)) => Some(CustomProp("cursor", Str(s)))
     ("drag_cursor", Str(s)) => Some(CustomProp("drag_cursor", Str(s)))
     ("zoom_enabled", Bool(b)) => Some(CustomProp("zoom_enabled", Bool(b)))
+    ("type_select", Bool(b)) => Some(CustomProp("type_select", Bool(b)))
     (k, v) if k.has_prefix("__") => Some(CustomProp(k, v))
     (k, v) =>
       if map_custom_html_attr(k) is Some(attr_name) {
