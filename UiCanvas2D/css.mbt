@@ -1,5 +1,5 @@
 ///|
-/// A parsed CSS `font` shorthand: what HDB1 text carries (size, weight)
+/// A parsed CSS `font` shorthand: what HDB1 text carries (size, weight, italic)
 /// plus the family list, kept for `font`'s getter.
 #derive(Eq, Debug)
 pub(all) struct CanvasFont {

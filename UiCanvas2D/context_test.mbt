@@ -28,8 +28,8 @@ test "path fill / stroke / dash / text record HDB1" {
   ctx.stroke()
   assert_eq(ctx.command_count(), 3)
   ctx.set_line_dash([])
-  assert_true(ctx.set_font("bold 12px Inter, sans-serif"))
-  assert_eq(ctx.font(), "bold 12px Inter, sans-serif")
+  assert_true(ctx.set_font("italic bold 12px Inter, sans-serif"))
+  assert_eq(ctx.font(), "italic bold 12px Inter, sans-serif")
   ctx.set_text_align(Center)
   ctx.set_fill_style("black") |> ignore
   let m = ctx.measure_text("hello")
@@ -39,7 +39,9 @@ test "path fill / stroke / dash / text record HDB1" {
   let mut saw_text = false
   for c in all {
     match c {
-      DrawText(t, x, y, size, weight, align, _, _, _, _) if t == "hello" => {
+      DrawText(t, x, y, size, weight, align, _, _, _, _, italic~) if t ==
+        "hello" => {
+        assert_true(italic)
         saw_text = true
         assert_eq(x, 100.0)
         assert_eq(y, 150.0)

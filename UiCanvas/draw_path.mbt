@@ -542,8 +542,20 @@ pub fn DrawBatchBuilder::push_cmd(
         stroke~,
         counterclockwise=ccw,
       )
-    DrawText(text, x, y, size, weight, align, r, g, b, a) =>
-      self.draw_text(text, x, y, size, r, g, b, a~, font_weight=weight, align~)
+    DrawText(text, x, y, size, weight, align, r, g, b, a, italic~) =>
+      self.draw_text(
+        text,
+        x,
+        y,
+        size,
+        r,
+        g,
+        b,
+        a~,
+        font_weight=weight,
+        align~,
+        italic~,
+      )
     DrawBitmapRgba(dx, dy, dw, dh, iw, ih, pix, alpha, premul) =>
       ignore(
         self.draw_bitmap_rgba(

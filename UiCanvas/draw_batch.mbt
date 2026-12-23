@@ -74,6 +74,11 @@ pub const DRAW_BATCH_OP_DRAW_ARC : Byte = b'\x17'
 pub const DRAW_BATCH_OP_DRAW_TEXT : Byte = b'\x18'
 
 ///|
+/// Set in the alignment byte of `DRAW_TEXT` when the text is italic; the two
+/// lowest bits are the alignment.
+pub const DRAW_TEXT_ITALIC : Byte = b'\x10'
+
+///|
 pub const DRAW_BATCH_OP_DRAW_BITMAP_RGBA : Byte = b'\x19'
 
 ///|
@@ -161,7 +166,7 @@ pub(all) enum DrawBatchCmd {
     Bool,
     Bool,
   )
-  /// `(text, x, baseline_y, font_size, weight, align, r, g, b, a)`.
+  /// `(text, x, baseline_y, font_size, weight, align, r, g, b, a, italic~)`.
   DrawText(
     String,
     Double,
@@ -173,6 +178,7 @@ pub(all) enum DrawBatchCmd {
     Double,
     Double,
     Double,
+    italic~ : Bool,
   )
   DrawBitmapRgba(
     Double,
@@ -703,6 +709,7 @@ pub fn DrawBatchBuilder::draw_text(
   a~ : Double = 1.0,
   font_weight~ : Int32 = 400,
   align~ : TextAlign = Left,
+  italic~ : Bool = false,
 ) -> Unit {
   self.buf.push(DRAW_BATCH_OP_DRAW_TEXT)
   hdb_push_f32_le(self.buf, x)
@@ -720,7 +727,13 @@ pub fn DrawBatchBuilder::draw_text(
     font_weight
   }
   hdb_push_u16_le(self.buf, w)
-  self.buf.push(text_align_code(align))
+  self.buf.push(
+    if italic {
+      text_align_code(align) | DRAW_TEXT_ITALIC
+    } else {
+      text_align_code(align)
+    },
+  )
   let len_pos = self.buf.length()
   hdb_push_u32_le(self.buf, 0U)
   let byte_len = hdb_push_utf8(self.buf, text)

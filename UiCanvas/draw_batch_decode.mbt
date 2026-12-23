@@ -316,7 +316,8 @@ pub fn draw_batch_decode(bytes : Bytes) -> Array[DrawBatchCmd]? {
       let b = hdb_rd_f32_le(bytes, pos + 20)
       let a = hdb_rd_f32_le(bytes, pos + 24)
       let weight = hdb_rd_u16_le(bytes, pos + 28)
-      let align = text_align_of_code(bytes[pos + 30].to_int())
+      let align = text_align_of_code(bytes[pos + 30].to_int() & 3)
+      let italic = (bytes[pos + 30] & DRAW_TEXT_ITALIC) != b'\x00'
       let utf8_len_u = hdb_rd_u32_le(bytes, pos + 31)
       pos += 35
       let utf8_len_64 = utf8_len_u.to_int64()
@@ -329,7 +330,9 @@ pub fn draw_batch_decode(bytes : Bytes) -> Array[DrawBatchCmd]? {
         None => return None
       }
       pos += utf8_len
-      out.push(DrawText(text, x, y, font_size, weight, align, r, g, b, a))
+      out.push(
+        DrawText(text, x, y, font_size, weight, align, r, g, b, a, italic~),
+      )
     } else if op == DRAW_BATCH_OP_DRAW_BITMAP_RGBA {
       if pos + 33 > n {
         return None

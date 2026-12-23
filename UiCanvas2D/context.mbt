@@ -1182,6 +1182,7 @@ fn Context2D::draw_text_with(
         a~,
         font_weight=f.weight,
         align~,
+        italic=f.italic,
       )
       self.builder.restore()
     }
@@ -1197,6 +1198,7 @@ fn Context2D::draw_text_with(
         a~,
         font_weight=f.weight,
         align~,
+        italic=f.italic,
       )
   }
 }

@@ -42,8 +42,8 @@ pub fn draw_batch_recolor(
           StrokeCircle(x, y, radius, s, r, g, b, o * a)
         DrawArc(x, y, radius, from, to, s, _, _, _, o, stroke, ccw) =>
           DrawArc(x, y, radius, from, to, s, r, g, b, o * a, stroke, ccw)
-        DrawText(text, x, y, size, weight, align, _, _, _, o) =>
-          DrawText(text, x, y, size, weight, align, r, g, b, o * a)
+        DrawText(text, x, y, size, weight, align, _, _, _, o, italic~) =>
+          DrawText(text, x, y, size, weight, align, r, g, b, o * a, italic~)
         FillPath(verbs, rule, p) => FillPath(verbs, rule, paint(p))
         StrokePath(verbs, style, p) => StrokePath(verbs, style, paint(p))
         FillBand(x, w, lo, hi, p) => FillBand(x, w, lo, hi, paint(p))

@@ -48,7 +48,7 @@ test "FillPath / StrokePath / aligned DrawText round-trip through HDB1" {
     _ => fail("expected StrokePath")
   }
   match cmds[2] {
-    DrawText(t, _, _, _, w, align, _, _, _, _) => {
+    DrawText(t, _, _, _, w, align, _, _, _, _, ..) => {
       assert_eq(t, "12ms")
       assert_eq(w, 600)
       assert_eq(align, Right)
@@ -201,4 +201,19 @@ test "FillBand round-trips through HDB1 and lowers to its band_path fill" {
   assert_true(
     lowered.iter().all(fn(c) { c is FillRect(_, _, _, _, _, _, _, _) }),
   )
+}
+
+///|
+test "italic text keeps its alignment on the wire" {
+  for align in ([Left, Center, Right] : Array[@UiCanvas.TextAlign]) {
+    for italic in [false, true] {
+      let b = @UiCanvas.DrawBatchBuilder::new()
+      b.draw_text("x", 1.0, 2.0, 12.0, 0.0, 0.0, 0.0, align~, italic~)
+      guard @UiCanvas.draw_batch_decode(b.to_bytes())
+        is Some([DrawText(_, _, _, _, _, got, _, _, _, _, italic=slanted)]) else {
+        fail("decode")
+      }
+      assert_eq((got, slanted), (align, italic))
+    }
+  }
 }

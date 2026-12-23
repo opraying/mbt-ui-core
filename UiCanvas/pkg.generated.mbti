@@ -65,6 +65,8 @@ pub const DRAW_BATCH_OP_STROKE_ROUND_RECT : Byte = b'\x13'
 
 pub const DRAW_BATCH_OP_TRANSLATE : Byte = b'\x03'
 
+pub const DRAW_TEXT_ITALIC : Byte = b'\x10'
+
 pub fn band_path(Double, Double, ArrayView[Double], ArrayView[Double]) -> Array[PathVerb]
 
 pub fn canvas_damage_decode(String) -> CanvasDamage?
@@ -185,7 +187,7 @@ pub fn DrawBatchBuilder::clip_round_rect(Self, Double, Double, Double, Double, D
 pub fn DrawBatchBuilder::draw_arc(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double, stroke? : Bool, counterclockwise? : Bool) -> Unit
 pub fn DrawBatchBuilder::draw_bitmap_rgba(Self, Double, Double, Double, Double, Int32, Int32, Bytes, alpha? : Double, premultiplied? : Bool) -> Bool
 pub fn DrawBatchBuilder::draw_line(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
-pub fn DrawBatchBuilder::draw_text(Self, String, Double, Double, Double, Double, Double, Double, a? : Double, font_weight? : Int32, align? : TextAlign) -> Unit
+pub fn DrawBatchBuilder::draw_text(Self, String, Double, Double, Double, Double, Double, Double, a? : Double, font_weight? : Int32, align? : TextAlign, italic? : Bool) -> Unit
 pub fn DrawBatchBuilder::fill_band(Self, Double, Double, ArrayView[Double], ArrayView[Double], CanvasPaint) -> Unit
 pub fn DrawBatchBuilder::fill_circle(Self, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
 pub fn DrawBatchBuilder::fill_path(Self, ArrayView[PathVerb], CanvasPaint, rule? : FillRule) -> Unit
@@ -226,7 +228,7 @@ pub(all) enum DrawBatchCmd {
   FillCircle(Double, Double, Double, Double, Double, Double, Double)
   StrokeCircle(Double, Double, Double, Double, Double, Double, Double, Double)
   DrawArc(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Bool, Bool)
-  DrawText(String, Double, Double, Double, Int32, TextAlign, Double, Double, Double, Double)
+  DrawText(String, Double, Double, Double, Int32, TextAlign, Double, Double, Double, Double, italic~ : Bool)
   DrawBitmapRgba(Double, Double, Double, Double, Int32, Int32, Bytes, Double, Bool)
   FillPath(Array[PathVerb], FillRule, CanvasPaint)
   StrokePath(Array[PathVerb], StrokeStyle, CanvasPaint)
