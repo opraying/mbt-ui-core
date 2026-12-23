@@ -845,6 +845,7 @@ pub(all) enum PresenceEffect {
   Grow(scale~ : Double)
   Pop(scale~ : Double)
   Slide(dx~ : Double, dy~ : Double)
+  Shift(dx~ : Double, dy~ : Double)
 }
 pub fn PresenceEffect::decode(String) -> Self?
 pub fn PresenceEffect::encode(Self) -> String

@@ -13,6 +13,7 @@ test "a prop bound to a signal gets the key and type it has when it is fixed" {
       ("elapse_ms", "4000.0"),
       ("animate_layout", "open"),
       ("cursor", "grab"),
+      ("pan_swipe", "pages"),
       ("autofocus", "true"),
     ] {
     let key = Some("custom:" + entry.0)

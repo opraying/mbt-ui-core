@@ -1414,6 +1414,8 @@ pub(all) enum PresenceEffect {
   Grow(scale~ : Double)
   Pop(scale~ : Double)
   Slide(dx~ : Double, dy~ : Double)
+  /// A slide that does not fade: a page or a drawer, seen all the way.
+  Shift(dx~ : Double, dy~ : Double)
 }
 
 ///|
@@ -1424,6 +1426,7 @@ pub impl Show for PresenceEffect with fn output(self, logger) {
     Grow(scale~) => logger.write_string("Grow(scale=\{scale})")
     Pop(scale~) => logger.write_string("Pop(scale=\{scale})")
     Slide(dx~, dy~) => logger.write_string("Slide(dx=\{dx}, dy=\{dy})")
+    Shift(dx~, dy~) => logger.write_string("Shift(dx=\{dx}, dy=\{dy})")
   }
 }
 
@@ -1436,6 +1439,7 @@ pub fn PresenceEffect::encode(self : PresenceEffect) -> String {
     Grow(scale~) => "grow:\{scale}"
     Pop(scale~) => "pop:\{scale}"
     Slide(dx~, dy~) => "slide:\{dx}:\{dy}"
+    Shift(dx~, dy~) => "shift:\{dx}:\{dy}"
   }
 }
 
@@ -1456,7 +1460,7 @@ pub fn PresenceEffect::decode(raw : String) -> PresenceEffect? {
       Some(scale) => Some(Pop(scale~))
       Option::None => Option::None
     }
-  } else if raw.has_prefix("slide:") {
+  } else if raw.has_prefix("slide:") || raw.has_prefix("shift:") {
     let parts : Array[StringView] = []
     for p in raw[6:].split(":") {
       parts.push(p)
@@ -1464,7 +1468,14 @@ pub fn PresenceEffect::decode(raw : String) -> PresenceEffect? {
     match parts {
       [sx, sy] =>
         match (parse_double_wire(sx), parse_double_wire(sy)) {
-          (Some(dx), Some(dy)) => Some(Slide(dx~, dy~))
+          (Some(dx), Some(dy)) =>
+            Some(
+              if raw.has_prefix("shift:") {
+                Shift(dx~, dy~)
+              } else {
+                Slide(dx~, dy~)
+              },
+            )
           _ => Option::None
         }
       _ => Option::None

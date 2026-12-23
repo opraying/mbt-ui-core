@@ -412,6 +412,7 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "cursor" | "custom:cursor" => Some(CustomProp("cursor", Str("")))
     "drag_cursor" | "custom:drag_cursor" =>
       Some(CustomProp("drag_cursor", Str("")))
+    "pan_swipe" | "custom:pan_swipe" => Some(CustomProp("pan_swipe", Str("")))
     "zoom_enabled" | "custom:zoom_enabled" =>
       Some(CustomProp("zoom_enabled", Bool(false)))
     "rotate_deg" | "custom:rotate_deg" =>
@@ -614,6 +615,7 @@ pub fn decode_host_prop(name : String, val : HostPropValue) -> HostProp? {
       Some(CustomProp("aria-selected", Str(if b { "true" } else { "false" })))
     ("cursor", Str(s)) => Some(CustomProp("cursor", Str(s)))
     ("drag_cursor", Str(s)) => Some(CustomProp("drag_cursor", Str(s)))
+    ("pan_swipe", Str(s)) => Some(CustomProp("pan_swipe", Str(s)))
     ("zoom_enabled", Bool(b)) => Some(CustomProp("zoom_enabled", Bool(b)))
     ("pan_scrolls", Bool(b)) => Some(CustomProp("pan_scrolls", Bool(b)))
     ("pan_hold", Num(ms)) => Some(CustomProp("pan_hold", Num(ms)))
