@@ -428,6 +428,9 @@ pub fn default_reset_prop(key : String) -> HostProp? {
     "custom:aria_checked" => Some(CustomProp("aria_checked", Str("")))
     "custom:aria-selected" => Some(CustomProp("aria-selected", Str("")))
     "custom:aria_selected" => Some(CustomProp("aria_selected", Str("")))
+    "__multiline" | "custom:__multiline" =>
+      Some(CustomProp("__multiline", Bool(false)))
+    "__secure" | "custom:__secure" => Some(CustomProp("__secure", Bool(false)))
     "custom:__rich_runs" => Some(CustomProp("__rich_runs", Str("")))
     "custom:__rich_resolved" => Some(CustomProp("__rich_resolved", Str("")))
     "custom:__motion_transition" =>

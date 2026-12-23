@@ -37,3 +37,13 @@ test "UiHostCore ZoomGesture codec and decode_host_prop" {
     Some(CustomProp("zoom_enabled", Bool(false))),
   )
 }
+
+///|
+test "a field that is no text area or password any more is an ordinary one again" {
+  for name in ["__multiline", "__secure"] {
+    assert_eq(
+      @UiHostCore.default_reset_prop("custom:" + name),
+      Some(CustomProp(name, Bool(false))),
+    )
+  }
+}
