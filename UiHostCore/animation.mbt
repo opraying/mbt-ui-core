@@ -483,6 +483,17 @@ priv enum ActiveAnim {
     stiffness~ : Double,
     damping~ : Double,
     mass~ : Double,
+    // How near and how slow it has to be to have arrived.
+    rest~ : Double,
+  )
+  DecayRun(
+    from~ : Double,
+    speed~ : Double,
+    elapsed_ms~ : Double,
+    glide_ms~ : Double,
+    min~ : Double,
+    max~ : Double,
+    edge~ : AnimTransition,
   )
 }
 
@@ -498,6 +509,7 @@ pub struct AnimRegistry {
   priv active : Map[Int32, AnimValue]
   priv wakeup_listeners : Map[Int32, () -> Unit]
   priv mut disposed : Bool
+  priv mut reduce_motion : Bool
 }
 
 ///|
@@ -512,6 +524,7 @@ let global_anim_registry : AnimRegistry = {
   active: Map([]),
   wakeup_listeners: Map([]),
   disposed: false,
+  reduce_motion: false,
 }
 
 ///|
@@ -522,7 +535,23 @@ let active_registry_stack : Array[AnimRegistry] = []
 pub fn AnimRegistry::new() -> AnimRegistry {
   let id = next_registry_id_ref.val
   next_registry_id_ref.val += 1
-  { id, active: Map([]), wakeup_listeners: Map([]), disposed: false, }
+  {
+    id,
+    active: Map([]),
+    wakeup_listeners: Map([]),
+    disposed: false,
+    reduce_motion: false,
+  }
+}
+
+///|
+/// Whether the user wants less motion. Values then go straight to where they
+/// are sent; how long that takes, and when it is over, stays the same.
+pub fn AnimRegistry::set_reduce_motion(
+  self : AnimRegistry,
+  reduce : Bool,
+) -> Unit {
+  self.reduce_motion = reduce
 }
 
 ///|
@@ -708,6 +737,9 @@ pub fn AnimRegistry::advance_ms(self : AnimRegistry, dt_ms : Double) -> Bool {
   let snap : Array[AnimValue] = Array(capacity=self.active.length())
   for _, av in self.active {
     snap.push(av)
+    if self.reduce_motion {
+      av.hold_still()
+    }
   }
   step_anim_snapshot_batched(snap, dt_ms)
   !self.disposed && !self.active.is_empty()
@@ -976,6 +1008,7 @@ pub fn AnimValue::animate(
         stiffness=eff_stiffness,
         damping=eff_damping,
         mass=eff_mass,
+        rest=rest_distance(to - self.current, self.vel),
       )
       self.register_active()
     }
@@ -1010,6 +1043,113 @@ pub fn AnimValue::spring(
 }
 
 ///|
+/// A distance too small to see beside the way travelled: a thousandth for a
+/// value between 0 and 1, up to a tenth of a point for one that crosses a window.
+fn rest_distance(way : Double, speed : Double) -> Double {
+  (way.abs().max(speed.abs() * 0.1) * 0.0005).max(0.001).min(0.1)
+}
+
+///|
+/// How far a throw goes on before it stops, for a `speed` in units per second.
+pub fn throw_distance(speed : Double, glide_ms~ : Double = 325.0) -> Double {
+  speed * glide_ms / 1000.0
+}
+
+///|
+/// Let the value go with `speed` (units per second): it slows down by itself,
+/// like a scrolled page. Past `min` or `max` it comes back to the edge with
+/// `edge`, a spring that takes over the speed it has there.
+pub fn AnimValue::decay(
+  self : AnimValue,
+  speed : Double,
+  min~ : Double = @double.neg_infinity,
+  max~ : Double = @double.infinity,
+  glide_ms~ : Double = 325.0,
+  edge~ : AnimTransition = Spring(
+    stiffness=300.0,
+    damping=30.0,
+    mass=1.0,
+    velocity=0.0,
+  ),
+  on_complete? : () -> Unit,
+) -> Unit {
+  if self.current < min || self.current > max {
+    self.vel = speed
+    self.animate(self.current.max(min).min(max), edge, on_complete?)
+    return
+  }
+  let glide_ms = glide_ms.max(1.0)
+  self.target_val = (self.current + throw_distance(speed, glide_ms~))
+    .max(min)
+    .min(max)
+  self.vel = speed
+  self.on_complete = on_complete
+  self.state = DecayRun(
+    from=self.current,
+    speed~,
+    elapsed_ms=0.0,
+    glide_ms~,
+    min~,
+    max~,
+    edge~,
+  )
+  self.register_active()
+}
+
+///|
+/// Be at the target from the next frame on, for as long as the way there would
+/// have taken. A value that starts itself again when it is done keeps its pace.
+fn AnimValue::hold_still(self : AnimValue) -> Unit {
+  let to = self.target_val
+  match self.state {
+    Idle => ()
+    TimingRun(from~, to=end, elapsed_ms~, duration_ms~, delay_ms~, easing~) =>
+      if from != end {
+        self.state = TimingRun(
+          from=end,
+          to=end,
+          elapsed_ms~,
+          duration_ms~,
+          delay_ms~,
+          easing~,
+        )
+      }
+    SpringRun(stiffness~, damping~, mass~, ..) =>
+      self.state = TimingRun(
+        from=to,
+        to~,
+        elapsed_ms=0.0,
+        duration_ms=spring_settle_ms(stiffness~, damping~, mass~),
+        delay_ms=0.0,
+        easing=Linear,
+      )
+    DecayRun(glide_ms~, ..) =>
+      self.state = TimingRun(
+        from=to,
+        to~,
+        elapsed_ms=0.0,
+        duration_ms=glide_ms,
+        delay_ms=0.0,
+        easing=Linear,
+      )
+  }
+}
+
+///|
+fn AnimValue::arrive(self : AnimValue, at : Double) -> Unit {
+  self.state = Idle
+  self.vel = 0.0
+  self.unregister_active()
+  self.write_value(at)
+  let cb = self.on_complete
+  self.on_complete = Option::None
+  match cb {
+    Some(f) => f()
+    Option::None => ()
+  }
+}
+
+///|
 /// Advance this animation by `dt_ms` milliseconds. Returns `true` while still running.
 pub fn AnimValue::step(self : AnimValue, dt_ms : Double) -> Bool {
   if dt_ms <= 0.0 {
@@ -1032,16 +1172,7 @@ pub fn AnimValue::step(self : AnimValue, dt_ms : Double) -> Bool {
       }
       let active_t = next_elapsed - delay_ms
       if duration_ms <= 0.0 || active_t >= duration_ms {
-        self.state = Idle
-        self.vel = 0.0
-        self.unregister_active()
-        self.write_value(to)
-        let cb = self.on_complete
-        self.on_complete = Option::None
-        match cb {
-          Some(f) => f()
-          Option::None => ()
-        }
+        self.arrive(to)
         return false
       }
       let eased = easing.eval(active_t / duration_ms)
@@ -1057,7 +1188,36 @@ pub fn AnimValue::step(self : AnimValue, dt_ms : Double) -> Bool {
       self.write_value(next_val)
       true
     }
-    SpringRun(to~, stiffness~, damping~, mass~) => {
+    DecayRun(from~, speed~, elapsed_ms~, glide_ms~, min~, max~, edge~) => {
+      let elapsed = elapsed_ms + dt_ms
+      let left = @math.exp(-elapsed / glide_ms)
+      let way = throw_distance(speed, glide_ms~)
+      let next = from + way * (1.0 - left)
+      if next < min || next > max {
+        let done = self.on_complete
+        self.vel = speed * left
+        self.write_value(next.max(min).min(max))
+        self.animate(self.current, edge, on_complete?=done)
+        return self.is_running()
+      }
+      if (way * left).abs() < rest_distance(way, 0.0) {
+        self.arrive(from + way)
+        return false
+      }
+      self.state = DecayRun(
+        from~,
+        speed~,
+        elapsed_ms=elapsed,
+        glide_ms~,
+        min~,
+        max~,
+        edge~,
+      )
+      self.vel = speed * left
+      self.write_value(next)
+      true
+    }
+    SpringRun(to~, stiffness~, damping~, mass~, rest~) => {
       // Exact closed-form harmonic oscillator step (identical to MotionCore::Spring).
       let (next_dx, next_v) = spring_motion(
         stiffness,
@@ -1068,17 +1228,8 @@ pub fn AnimValue::step(self : AnimValue, dt_ms : Double) -> Bool {
         dt_ms / 1000.0,
       )
       let x = to + next_dx
-      if next_dx.abs() < 0.001 && next_v.abs() < 0.001 {
-        self.state = Idle
-        self.vel = 0.0
-        self.unregister_active()
-        self.write_value(to)
-        let cb = self.on_complete
-        self.on_complete = Option::None
-        match cb {
-          Some(f) => f()
-          Option::None => ()
-        }
+      if next_dx.abs() < rest && next_v.abs() < rest * 10.0 {
+        self.arrive(to)
         return false
       }
       self.vel = next_v

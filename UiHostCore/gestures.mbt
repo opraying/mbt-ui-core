@@ -119,6 +119,10 @@ pub fn PanConfig::make(
 }
 
 ///|
+/// How much of the end of a drag its speed is taken from.
+const PAN_SPEED_MS : Double = 60.0
+
+///|
 /// Stateful pan recognizer implementing movement threshold, axis disambiguation,
 /// velocity tracking with rest-timeout reset (`rest_ms`, 100 ms default), and cancellation.
 pub struct PanRecognizer {
@@ -133,6 +137,8 @@ pub struct PanRecognizer {
   priv mut measured_t : Double
   priv mut vx : Double
   priv mut vy : Double
+  // Time, x and y of the last moments, for the speed.
+  priv trail : Array[(Double, Double, Double)]
   priv mut active_touches : Int32
 }
 
@@ -153,6 +159,7 @@ pub fn PanRecognizer::new(
     measured_t: 0.0,
     vx: 0.0,
     vy: 0.0,
+    trail: [],
     active_touches: 0,
   }
 }
@@ -203,6 +210,8 @@ pub fn PanRecognizer::on_down(
   self.measured_t = time_ms
   self.vx = 0.0
   self.vy = 0.0
+  self.trail.clear()
+  self.trail.push((time_ms, x, y))
   self.active_touches = 1
   if self.config.threshold <= 0.0 && self.config.axis == Any {
     self.claimed = true
@@ -226,8 +235,15 @@ pub fn PanRecognizer::on_move(
   }
   let dt = time_ms - self.last_t
   if dt > 0.0 {
-    self.vx = (x - self.last_x) / dt
-    self.vy = (y - self.last_y) / dt
+    // Over the last moments, not the last step: pointers move in whole points,
+    // a few in a millisecond, and one step says little about a throw.
+    self.trail.push((time_ms, x, y))
+    while self.trail.length() > 2 && time_ms - self.trail[1].0 >= PAN_SPEED_MS {
+      ignore(self.trail.remove(0))
+    }
+    let (t0, x0, y0) = self.trail[0]
+    self.vx = (x - x0) / (time_ms - t0)
+    self.vy = (y - y0) / (time_ms - t0)
     self.measured_t = time_ms
   } else if time_ms - self.measured_t > self.config.rest_ms {
     self.vx = 0.0

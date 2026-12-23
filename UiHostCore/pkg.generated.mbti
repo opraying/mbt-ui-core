@@ -143,6 +143,8 @@ pub fn take_pending_animation() -> AnimTransition?
 
 pub fn text_run(String, class? : String) -> TextRun
 
+pub fn throw_distance(Double, glide_ms? : Double) -> Double
+
 pub fn web_base_css(viewport_mode? : WebViewportMode) -> String
 
 pub fn web_base_css_with_options(WebBaseCssOptions) -> String
@@ -197,6 +199,7 @@ pub fn AnimRegistry::has_active(Self) -> Bool
 pub fn AnimRegistry::id(Self) -> Int32
 pub fn AnimRegistry::new() -> Self
 pub fn AnimRegistry::on_wakeup(Self, () -> Unit) -> () -> Unit
+pub fn AnimRegistry::set_reduce_motion(Self, Bool) -> Unit
 
 #derive(Eq, @debug.Debug)
 pub(all) enum AnimTransition {
@@ -214,6 +217,7 @@ pub struct AnimValue {
 }
 pub fn AnimValue::animate(Self, Double, AnimTransition, on_complete? : () -> Unit) -> Unit
 pub fn AnimValue::bind_registry(Self, AnimRegistry) -> Unit
+pub fn AnimValue::decay(Self, Double, min? : Double, max? : Double, glide_ms? : Double, edge? : AnimTransition, on_complete? : () -> Unit) -> Unit
 pub fn AnimValue::get(Self) -> Double
 pub fn AnimValue::interpolate(Self, ArrayView[Double], ArrayView[Double], extrapolate? : Extrapolate) -> () -> Double
 pub fn AnimValue::is_running(Self) -> Bool
@@ -285,6 +289,20 @@ pub(all) struct DeviceState {
   status_bar : StatusBarStyle
 }
 pub fn DeviceState::default() -> Self
+
+pub struct DragAxis {
+  value : AnimValue
+  // private fields
+}
+pub fn DragAxis::drag_to(Self, Double) -> Unit
+pub fn DragAxis::give_up(Self) -> Unit
+pub fn DragAxis::go_to(Self, Double, on_settle? : () -> Unit) -> Unit
+pub fn DragAxis::grab(Self) -> Unit
+pub fn DragAxis::is_held(Self) -> Bool
+pub fn DragAxis::let_go(Self, Double, on_settle? : () -> Unit) -> Double
+pub fn DragAxis::new(AnimValue, edges? : () -> (Double, Double), stops? : () -> Array[Double], give? : Double, throws? : Bool, settle? : AnimTransition) -> Self
+pub fn DragAxis::nudge(Self, forward~ : Bool, step? : Double, on_settle? : () -> Unit) -> Bool
+pub fn DragAxis::to_end(Self, forward~ : Bool, on_settle? : () -> Unit) -> Bool
 
 #derive(Eq, @debug.Debug)
 pub(all) enum DrawerEdge {
@@ -464,6 +482,8 @@ pub fn HostEvent::as_zoom(Self) -> ZoomGesture?
 pub fn HostEvent::input(InputEvent) -> Self
 pub fn HostEvent::intrinsic_size_changed() -> Self
 pub fn HostEvent::is_intrinsic_size_changed(Self) -> Bool
+pub fn HostEvent::is_quiet_focus(Self) -> Bool
+pub fn HostEvent::quiet_focus() -> Self
 pub fn HostEvent::zoom(ZoomGesture) -> Self
 pub impl Show for HostEvent
 
